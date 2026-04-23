@@ -1,0 +1,13 @@
+ktor:
+    application:
+        modules:
+            - com.srgrsj.ApplicationKt.module
+    deployment:
+        port: ${PORT:8080}
+
+storage:
+    postgres:
+        jdbcUrl: ${DB_JDBC_URL:jdbc:postgresql://localhost:5432/catalog}
+        username: ${DB_USERNAME:catalog}
+        password: ${DB_PASSWORD:catalog}
+        maximumPoolSize: ${DB_POOL_SIZE:10}
