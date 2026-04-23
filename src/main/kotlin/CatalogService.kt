@@ -214,7 +214,7 @@ internal class CatalogService(
         val finalProteins = proteins ?: 0.0
         val finalFats = fats ?: 0.0
         val finalCarbs = carbs ?: 0.0
-        validateNutrition(finalCalories, finalProteins, finalFats, finalCarbs, "продукта")
+        validateProductNutrition(finalCalories, finalProteins, finalFats, finalCarbs)
 
         val category = request.category ?: existing?.category
             ?: throw ApiValidationException("Категория продукта обязательна")
@@ -271,12 +271,12 @@ internal class CatalogService(
             throw ApiValidationException("Размер порции должен быть больше 0")
         }
 
-        val calculatedNutrition = calculateDishNutrition(ingredients, productsById)
+        val calculatedNutrition = calculateDishNutrition(ingredients, productsById, portionSize)
         val calories = request.calories ?: calculatedNutrition.calories
         val proteins = request.proteins ?: calculatedNutrition.proteins
         val fats = request.fats ?: calculatedNutrition.fats
         val carbs = request.carbs ?: calculatedNutrition.carbs
-        validateNutrition(calories, proteins, fats, carbs, "блюда")
+        validateDishNutrition(calories, proteins, fats, carbs, portionSize)
 
         val category = request.category ?: macroResolution.category ?: existing?.category
             ?: throw ApiValidationException("Категория блюда обязательна")
@@ -322,13 +322,20 @@ internal class CatalogService(
         }
     }
 
-    private fun validateNutrition(calories: Double, proteins: Double, fats: Double, carbs: Double, entityName: String) {
+    private fun validateProductNutrition(calories: Double, proteins: Double, fats: Double, carbs: Double) {
         val values = listOf(calories, proteins, fats, carbs)
         if (values.any { !it.isFinite() || it < 0.0 }) {
-            throw ApiValidationException("Пищевая ценность $entityName не может быть отрицательной")
+            throw ApiValidationException("Пищевая ценность продукта не может быть отрицательной")
         }
         if (proteins + fats + carbs > 100.0) {
-            throw ApiValidationException("Сумма БЖУ $entityName не может превышать 100")
+            throw ApiValidationException("Сумма БЖУ продукта не может превышать 100")
+        }
+    }
+
+    private fun validateDishNutrition(calories: Double, proteins: Double, fats: Double, carbs: Double, portionSize: Double) {
+        val values = listOf(calories, proteins, fats, carbs)
+        if (values.any { !it.isFinite() || it < 0.0 }) {
+            throw ApiValidationException("Пищевая ценность блюда не может быть отрицательной")
         }
     }
 
@@ -342,6 +349,7 @@ internal class CatalogService(
     private fun calculateDishNutrition(
         ingredients: List<DishIngredientRecord>,
         productsById: Map<String, ProductRecord>,
+        portionSize: Double,
     ): Nutrition {
         var calories = 0.0
         var proteins = 0.0
@@ -357,7 +365,12 @@ internal class CatalogService(
             carbs += product.carbs * factor
         }
 
-        return Nutrition(calories, proteins, fats, carbs)
+        return Nutrition(
+            calories = calories,
+            proteins = proteins,
+            fats = fats,
+            carbs = carbs,
+        )
     }
 
     private fun allowedDishFlags(
