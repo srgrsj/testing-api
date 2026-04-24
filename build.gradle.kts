@@ -26,4 +26,14 @@ dependencies {
     implementation(libs.ktor.server.config.yaml)
     implementation(libs.postgresql)
     implementation(libs.hikari.cp)
+
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.junit.jupiter.api)
+    testRuntimeOnly(libs.junit.jupiter.engine)
+    testImplementation(libs.junit.jupiter.params)
+    testImplementation(libs.mockk)
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
