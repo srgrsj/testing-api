@@ -3,7 +3,6 @@ package com.srgrsj
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -51,7 +50,7 @@ class CatalogServiceDishValidationTest {
 
         every { repository.listProducts() } returns listOf(product)
 
-        val ex = assertFailsWith<ApiValidationException> {
+        val message = validationMessage {
             service.createDish(
                 DishUpsertRequest(
                     name = "Invalid quantity dish",
@@ -62,7 +61,7 @@ class CatalogServiceDishValidationTest {
             )
         }
 
-        assertEquals("Количество продукта должно быть больше 0", ex.message)
+        assertEquals("Количество продукта должно быть больше 0", message)
     }
 
     @ParameterizedTest(name = "portionSize={0} -> invalid")
@@ -75,7 +74,7 @@ class CatalogServiceDishValidationTest {
 
         every { repository.listProducts() } returns listOf(product)
 
-        val ex = assertFailsWith<ApiValidationException> {
+        val message = validationMessage {
             service.createDish(
                 DishUpsertRequest(
                     name = "Invalid portion dish",
@@ -86,7 +85,7 @@ class CatalogServiceDishValidationTest {
             )
         }
 
-        assertEquals("Размер порции должен быть больше 0", ex.message)
+        assertEquals("Размер порции должен быть больше 0", message)
     }
 
     @Test
@@ -98,7 +97,7 @@ class CatalogServiceDishValidationTest {
 
         every { repository.listProducts() } returns listOf(product)
 
-        val ex = assertFailsWith<ApiValidationException> {
+        val message = validationMessage {
             service.createDish(
                 DishUpsertRequest(
                     name = "Empty ingredients dish",
@@ -109,7 +108,7 @@ class CatalogServiceDishValidationTest {
             )
         }
 
-        assertEquals("Состав блюда должен содержать хотя бы один продукт", ex.message)
+        assertEquals("Состав блюда должен содержать хотя бы один продукт", message)
     }
 
     @Test
@@ -120,7 +119,7 @@ class CatalogServiceDishValidationTest {
 
         every { repository.listProducts() } returns emptyList()
 
-        val ex = assertFailsWith<ApiValidationException> {
+        val message = validationMessage {
             service.createDish(
                 DishUpsertRequest(
                     name = "Unknown product dish",
@@ -131,7 +130,16 @@ class CatalogServiceDishValidationTest {
             )
         }
 
-        assertEquals("Продукт missing не найден", ex.message)
+        assertEquals("Продукт missing не найден", message)
+    }
+
+    private fun validationMessage(block: () -> Unit): String? {
+        return try {
+            block()
+            null
+        } catch (ex: ApiValidationException) {
+            ex.message
+        }
     }
 
     private fun productRecord(id: String, name: String): ProductRecord = ProductRecord(

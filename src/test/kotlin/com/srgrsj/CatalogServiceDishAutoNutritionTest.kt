@@ -21,6 +21,11 @@ import org.junit.jupiter.api.Test
 @DisplayName("CatalogService auto nutrition")
 class CatalogServiceDishAutoNutritionTest {
 
+    private data class NutritionSnapshot(
+        val savedDish: DishRecord,
+        val response: DishResponse,
+    )
+
     private lateinit var repository: CatalogRepository
     private lateinit var service: CatalogService
 
@@ -36,8 +41,198 @@ class CatalogServiceDishAutoNutritionTest {
     }
 
     @Test
-    @DisplayName("Create dish: calculates nutrition automatically when request macros are absent")
-    fun shouldCalculateNutritionAutomaticallyOnCreate() {
+    @DisplayName("Create dish auto: saves calculated calories")
+    fun shouldSaveCalculatedCaloriesOnCreate() {
+        val snapshot = createDishAutoNutritionSnapshot()
+
+        assertEquals(495.0, snapshot.savedDish.calories, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Create dish auto: saves calculated proteins")
+    fun shouldSaveCalculatedProteinsOnCreate() {
+        val snapshot = createDishAutoNutritionSnapshot()
+
+        assertEquals(30.5, snapshot.savedDish.proteins, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Create dish auto: saves calculated fats")
+    fun shouldSaveCalculatedFatsOnCreate() {
+        val snapshot = createDishAutoNutritionSnapshot()
+
+        assertEquals(18.5, snapshot.savedDish.fats, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Create dish auto: saves calculated carbs")
+    fun shouldSaveCalculatedCarbsOnCreate() {
+        val snapshot = createDishAutoNutritionSnapshot()
+
+        assertEquals(35.5, snapshot.savedDish.carbs, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Create dish auto: returns calculated calories")
+    fun shouldReturnCalculatedCaloriesOnCreate() {
+        val snapshot = createDishAutoNutritionSnapshot()
+
+        assertEquals(495.0, snapshot.response.calories, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Create dish auto: returns calculated proteins")
+    fun shouldReturnCalculatedProteinsOnCreate() {
+        val snapshot = createDishAutoNutritionSnapshot()
+
+        assertEquals(30.5, snapshot.response.proteins, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Create dish auto: returns calculated fats")
+    fun shouldReturnCalculatedFatsOnCreate() {
+        val snapshot = createDishAutoNutritionSnapshot()
+
+        assertEquals(18.5, snapshot.response.fats, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Create dish auto: returns calculated carbs")
+    fun shouldReturnCalculatedCarbsOnCreate() {
+        val snapshot = createDishAutoNutritionSnapshot()
+
+        assertEquals(35.5, snapshot.response.carbs, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Create dish manual: keeps explicit calories in saved dish")
+    fun shouldKeepExplicitCaloriesInSavedDishOnCreate() {
+        val snapshot = createDishManualNutritionSnapshot()
+
+        assertEquals(123.0, snapshot.savedDish.calories, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Create dish manual: keeps explicit proteins in saved dish")
+    fun shouldKeepExplicitProteinsInSavedDishOnCreate() {
+        val snapshot = createDishManualNutritionSnapshot()
+
+        assertEquals(10.0, snapshot.savedDish.proteins, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Create dish manual: keeps explicit fats in saved dish")
+    fun shouldKeepExplicitFatsInSavedDishOnCreate() {
+        val snapshot = createDishManualNutritionSnapshot()
+
+        assertEquals(11.0, snapshot.savedDish.fats, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Create dish manual: keeps explicit carbs in saved dish")
+    fun shouldKeepExplicitCarbsInSavedDishOnCreate() {
+        val snapshot = createDishManualNutritionSnapshot()
+
+        assertEquals(12.0, snapshot.savedDish.carbs, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Create dish manual: keeps explicit calories in response")
+    fun shouldKeepExplicitCaloriesInResponseOnCreate() {
+        val snapshot = createDishManualNutritionSnapshot()
+
+        assertEquals(123.0, snapshot.response.calories, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Create dish manual: keeps explicit proteins in response")
+    fun shouldKeepExplicitProteinsInResponseOnCreate() {
+        val snapshot = createDishManualNutritionSnapshot()
+
+        assertEquals(10.0, snapshot.response.proteins, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Create dish manual: keeps explicit fats in response")
+    fun shouldKeepExplicitFatsInResponseOnCreate() {
+        val snapshot = createDishManualNutritionSnapshot()
+
+        assertEquals(11.0, snapshot.response.fats, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Create dish manual: keeps explicit carbs in response")
+    fun shouldKeepExplicitCarbsInResponseOnCreate() {
+        val snapshot = createDishManualNutritionSnapshot()
+
+        assertEquals(12.0, snapshot.response.carbs, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Update dish auto: saves recalculated calories")
+    fun shouldSaveRecalculatedCaloriesOnUpdate() {
+        val snapshot = updateDishAutoNutritionSnapshot()
+
+        assertEquals(550.0, snapshot.savedDish.calories, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Update dish auto: saves recalculated proteins")
+    fun shouldSaveRecalculatedProteinsOnUpdate() {
+        val snapshot = updateDishAutoNutritionSnapshot()
+
+        assertEquals(25.0, snapshot.savedDish.proteins, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Update dish auto: saves recalculated fats")
+    fun shouldSaveRecalculatedFatsOnUpdate() {
+        val snapshot = updateDishAutoNutritionSnapshot()
+
+        assertEquals(13.0, snapshot.savedDish.fats, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Update dish auto: saves recalculated carbs")
+    fun shouldSaveRecalculatedCarbsOnUpdate() {
+        val snapshot = updateDishAutoNutritionSnapshot()
+
+        assertEquals(71.0, snapshot.savedDish.carbs, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Update dish auto: returns recalculated calories")
+    fun shouldReturnRecalculatedCaloriesOnUpdate() {
+        val snapshot = updateDishAutoNutritionSnapshot()
+
+        assertEquals(550.0, snapshot.response.calories, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Update dish auto: returns recalculated proteins")
+    fun shouldReturnRecalculatedProteinsOnUpdate() {
+        val snapshot = updateDishAutoNutritionSnapshot()
+
+        assertEquals(25.0, snapshot.response.proteins, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Update dish auto: returns recalculated fats")
+    fun shouldReturnRecalculatedFatsOnUpdate() {
+        val snapshot = updateDishAutoNutritionSnapshot()
+
+        assertEquals(13.0, snapshot.response.fats, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Update dish auto: returns recalculated carbs")
+    fun shouldReturnRecalculatedCarbsOnUpdate() {
+        val snapshot = updateDishAutoNutritionSnapshot()
+
+        assertEquals(71.0, snapshot.response.carbs, 1e-9)
+    }
+
+    private fun createDishAutoNutritionSnapshot(): NutritionSnapshot {
         val chicken = productRecord(
             id = "p1",
             name = "Chicken",
@@ -56,7 +251,6 @@ class CatalogServiceDishAutoNutritionTest {
         )
 
         every { repository.listProducts() } returns listOf(chicken, rice)
-        every { repository.saveDish(any()) } just Runs
 
         val savedDish = slot<DishRecord>()
         every { repository.saveDish(capture(savedDish)) } just Runs
@@ -72,21 +266,10 @@ class CatalogServiceDishAutoNutritionTest {
         )
 
         val response = service.createDish(request)
-
-        assertEquals(495.0, savedDish.captured.calories, 1e-9)
-        assertEquals(30.5, savedDish.captured.proteins, 1e-9)
-        assertEquals(18.5, savedDish.captured.fats, 1e-9)
-        assertEquals(35.5, savedDish.captured.carbs, 1e-9)
-
-        assertEquals(495.0, response.calories, 1e-9)
-        assertEquals(30.5, response.proteins, 1e-9)
-        assertEquals(18.5, response.fats, 1e-9)
-        assertEquals(35.5, response.carbs, 1e-9)
+        return NutritionSnapshot(savedDish = savedDish.captured, response = response)
     }
 
-    @Test
-    @DisplayName("Create dish: keeps explicit request macros instead of auto values")
-    fun shouldUseManualMacrosWhenOverridesProvidedOnCreate() {
+    private fun createDishManualNutritionSnapshot(): NutritionSnapshot {
         val chicken = productRecord(
             id = "p1",
             name = "Chicken",
@@ -113,21 +296,10 @@ class CatalogServiceDishAutoNutritionTest {
         )
 
         val response = service.createDish(request)
-
-        assertEquals(123.0, savedDish.captured.calories, 1e-9)
-        assertEquals(10.0, savedDish.captured.proteins, 1e-9)
-        assertEquals(11.0, savedDish.captured.fats, 1e-9)
-        assertEquals(12.0, savedDish.captured.carbs, 1e-9)
-
-        assertEquals(123.0, response.calories, 1e-9)
-        assertEquals(10.0, response.proteins, 1e-9)
-        assertEquals(11.0, response.fats, 1e-9)
-        assertEquals(12.0, response.carbs, 1e-9)
+        return NutritionSnapshot(savedDish = savedDish.captured, response = response)
     }
 
-    @Test
-    @DisplayName("Update dish: recalculates nutrition from new ingredients when macros are absent")
-    fun shouldRecalculateNutritionOnUpdate() {
+    private fun updateDishAutoNutritionSnapshot(): NutritionSnapshot {
         val chicken = productRecord(
             id = "p1",
             name = "Chicken",
@@ -171,16 +343,7 @@ class CatalogServiceDishAutoNutritionTest {
         )
 
         val response = service.updateDish(existingDish.id, request)
-
-        assertEquals(550.0, savedDish.captured.calories, 1e-9)
-        assertEquals(25.0, savedDish.captured.proteins, 1e-9)
-        assertEquals(13.0, savedDish.captured.fats, 1e-9)
-        assertEquals(71.0, savedDish.captured.carbs, 1e-9)
-
-        assertEquals(550.0, response.calories, 1e-9)
-        assertEquals(25.0, response.proteins, 1e-9)
-        assertEquals(13.0, response.fats, 1e-9)
-        assertEquals(71.0, response.carbs, 1e-9)
+        return NutritionSnapshot(savedDish = savedDish.captured, response = response)
     }
 
     private fun productRecord(

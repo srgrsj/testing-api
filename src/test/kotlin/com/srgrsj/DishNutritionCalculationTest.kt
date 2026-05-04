@@ -1,7 +1,6 @@
 package com.srgrsj
 
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
@@ -16,8 +15,55 @@ import org.junit.jupiter.api.Test
 class DishNutritionCalculationTest {
 
     @Test
-    @DisplayName("Calculates calories/proteins/fats/carbs as sum(product_per_100g * quantity / 100)")
-    fun shouldCalculateNutritionByFormulaForMultipleIngredients() {
+    @DisplayName("Calculates calories as sum(product_per_100g * quantity / 100)")
+    fun shouldCalculateCaloriesByFormulaForMultipleIngredients() {
+        val nutrition = calculatedNutritionForChickenAndRice()
+
+        assertEquals(495.0, nutrition.calories, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Calculates proteins as sum(product_per_100g * quantity / 100)")
+    fun shouldCalculateProteinsByFormulaForMultipleIngredients() {
+        val nutrition = calculatedNutritionForChickenAndRice()
+
+        assertEquals(30.5, nutrition.proteins, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Calculates fats as sum(product_per_100g * quantity / 100)")
+    fun shouldCalculateFatsByFormulaForMultipleIngredients() {
+        val nutrition = calculatedNutritionForChickenAndRice()
+
+        assertEquals(18.5, nutrition.fats, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Calculates carbs as sum(product_per_100g * quantity / 100)")
+    fun shouldCalculateCarbsByFormulaForMultipleIngredients() {
+        val nutrition = calculatedNutritionForChickenAndRice()
+
+        assertEquals(35.5, nutrition.carbs, 1e-9)
+    }
+
+    @Test
+    @DisplayName("Throws validation error when ingredient references unknown product")
+    fun shouldThrowWhenIngredientProductIsMissing() {
+        val message = try {
+            calculateDishNutrition(
+                ingredients = listOf(DishIngredientRecord(productId = "missing", quantity = 100.0)),
+                productsById = emptyMap(),
+                portionSize = 250.0,
+            )
+            null
+        } catch (ex: ApiValidationException) {
+            ex.message
+        }
+
+        assertEquals("Продукт missing не найден", message)
+    }
+
+    private fun calculatedNutritionForChickenAndRice(): Nutrition {
         val chicken = productRecord(
             id = "p1",
             name = "Chicken",
@@ -35,7 +81,7 @@ class DishNutritionCalculationTest {
             carbs = 71.0,
         )
 
-        val nutrition = calculateDishNutrition(
+        return calculateDishNutrition(
             ingredients = listOf(
                 DishIngredientRecord(productId = chicken.id, quantity = 150.0),
                 DishIngredientRecord(productId = rice.id, quantity = 50.0),
@@ -43,25 +89,6 @@ class DishNutritionCalculationTest {
             productsById = mapOf(chicken.id to chicken, rice.id to rice),
             portionSize = 400.0,
         )
-
-        assertEquals(495.0, nutrition.calories, 1e-9)
-        assertEquals(30.5, nutrition.proteins, 1e-9)
-        assertEquals(18.5, nutrition.fats, 1e-9)
-        assertEquals(35.5, nutrition.carbs, 1e-9)
-    }
-
-    @Test
-    @DisplayName("Throws validation error when ingredient references unknown product")
-    fun shouldThrowWhenIngredientProductIsMissing() {
-        val ex = assertFailsWith<ApiValidationException> {
-            calculateDishNutrition(
-                ingredients = listOf(DishIngredientRecord(productId = "missing", quantity = 100.0)),
-                productsById = emptyMap(),
-                portionSize = 250.0,
-            )
-        }
-
-        assertEquals("Продукт missing не найден", ex.message)
     }
 
     private fun productRecord(

@@ -348,7 +348,8 @@ internal fun String.extractDishMacro(): MacroResolution {
         else -> null
     }
 
-    val cleanedTitle = (this.substring(0, firstMatch.range.first) + this.substring(firstMatch.range.last + 1))
+    val cleanedTitle = Regex("!(десерт|первое|второе|напиток|салат|суп|перекус)", RegexOption.IGNORE_CASE)
+        .replace(this, "")
         .replace(Regex("\\s{2,}"), " ")
         .trim()
 
