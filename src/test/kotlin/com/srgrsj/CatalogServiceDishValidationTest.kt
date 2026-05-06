@@ -13,8 +13,9 @@ import org.junit.jupiter.params.provider.MethodSource
  *
  * Здесь явно применены техники тест-дизайна:
  * - Эквивалентное разбиение: валидные и невалидные классы quantity/portion.
- * - Анализ граничных значений: проверки вблизи 0 (главная граница для quantity и portion).
+ * - Анализ граничных значений: проверки вблизи 0.
  */
+
 @DisplayName("CatalogService dish validation")
 class CatalogServiceDishValidationTest {
 
@@ -27,7 +28,7 @@ class CatalogServiceDishValidationTest {
 
         every { repository.listProducts() } returns listOf(product)
         every { repository.saveDish(any()) } returns Unit
-
+        
         val response = service.createDish(
             DishUpsertRequest(
                 name = "Valid tiny quantity",
