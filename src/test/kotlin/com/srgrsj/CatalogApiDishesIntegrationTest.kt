@@ -26,8 +26,6 @@ import org.junit.jupiter.params.provider.ValueSource
  * - Параметризация: разные комбинации категорий, флагов, ингредиентов
  * - Setup/Teardown: для подготовки и очистки данных перед каждым тестом
  *
- * блюда требуют наличия продуктов в системе, поэтому каждый тест создает
- * необходимые ингредиенты перед созданием блюда.
  */
 @DisplayName("Dishes API integration tests")
 class CatalogApiDishesIntegrationTest {
@@ -274,6 +272,50 @@ class CatalogApiDishesIntegrationTest {
         val created = response.body<DishResponse>()
         createdDishIds.add(created.id)
         assertEquals(quantity, created.ingredients.first().quantity, 1e-9)
+    }
+
+    // негативные BVA: неверные (негативные/нулевые) значения размера порции
+    @ParameterizedTest(name = "portionSize={0}")
+    @MethodSource("invalidPortionSizeValues")
+    @DisplayName("BVA Negative: Dish portion sizes invalid (negative/zero)")
+    fun shouldRejectInvalidPortionSizes(portionSize: Double) {
+        val product = createAndReturnProduct("Product")
+        val ingredients = listOf(DishIngredientRequest(productId = product.id, quantity = 100.0))
+        val request = DishUpsertRequest(
+            name = "Dish with invalid portion $portionSize",
+            ingredients = ingredients,
+            portionSize = portionSize,
+            category = DishCategory.FIRST
+        )
+
+        val response = httpClient.post(dishesEndpoint) {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }
+
+        assertEquals(HttpStatusCode.BadRequest, response.status)
+    }
+
+    // негативные BVA: неверные (негативные/нулевые) значения количества ингредиента
+    @ParameterizedTest(name = "quantity={0}")
+    @MethodSource("invalidIngredientQuantityValues")
+    @DisplayName("BVA Negative: Ingredient quantities invalid (negative/zero)")
+    fun shouldRejectInvalidIngredientQuantities(quantity: Double) {
+        val product = createAndReturnProduct("Product")
+        val ingredients = listOf(DishIngredientRequest(productId = product.id, quantity = quantity))
+        val request = DishUpsertRequest(
+            name = "Dish with invalid ingredient quantity $quantity",
+            ingredients = ingredients,
+            portionSize = 250.0,
+            category = DishCategory.FIRST
+        )
+
+        val response = httpClient.post(dishesEndpoint) {
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }
+
+        assertEquals(HttpStatusCode.BadRequest, response.status)
     }
 
     // проверяет: отклонение блюда с несуществующим продуктом в составе
@@ -604,6 +646,22 @@ class CatalogApiDishesIntegrationTest {
             50.0,
             200.0,
             1000.0
+        )
+
+        @JvmStatic
+        fun invalidPortionSizeValues() = listOf(
+            -10.0,
+            0.0,
+            -0.1,
+            -1000.0
+        )
+
+        @JvmStatic
+        fun invalidIngredientQuantityValues() = listOf(
+            -1.0,
+            0.0,
+            -0.001,
+            -100.0
         )
     }
 }

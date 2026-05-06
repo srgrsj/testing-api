@@ -32,6 +32,7 @@ class CatalogApiProductsIntegrationTest {
     private lateinit var httpClient: ApiTestHelper.SyncHttpClient
     private val apiBaseUrl = ApiTestHelper.DEFAULT_API_BASE_URL
     private val productsEndpoint = "$apiBaseUrl/api/products"
+    private val dishesEndpoint = "$apiBaseUrl/api/dishes"
     
     private val createdProductIds = mutableListOf<String>()
 
@@ -557,6 +558,37 @@ class CatalogApiProductsIntegrationTest {
         val response = httpClient.delete("$productsEndpoint/${created.id}")
 
         assertEquals(HttpStatusCode.NoContent, response.status)
+    }
+
+    // проверяет: удаление продукта, который уже используется в блюде, возвращает 409
+    @Test
+    @DisplayName("EP: Delete product used in dish returns 409")
+    fun shouldRejectDeletingProductUsedInDish() {
+        val ingredientProduct = createAndReturnProduct("Product in dish")
+        val dishResponse = httpClient.post(dishesEndpoint) {
+            contentType(ContentType.Application.Json)
+            setBody(
+                DishUpsertRequest(
+                    name = "Dish with protected product",
+                    ingredients = listOf(DishIngredientRequest(productId = ingredientProduct.id, quantity = 100.0)),
+                    portionSize = 250.0,
+                    category = DishCategory.SECOND,
+                )
+            )
+        }
+        assertEquals(HttpStatusCode.Created, dishResponse.status)
+        val createdDish = dishResponse.body<DishResponse>()
+
+        try {
+            val response = httpClient.delete("$productsEndpoint/${ingredientProduct.id}")
+
+            assertEquals(HttpStatusCode.Conflict, response.status)
+            val error = response.body<ProductDeleteConflictResponse>()
+            assertTrue(error.message.contains("используется"))
+            assertTrue(error.dishes.any { it.id == createdDish.id && it.name == createdDish.name })
+        } finally {
+            httpClient.delete("$dishesEndpoint/${createdDish.id}")
+        }
     }
 
     // проверяет: удаление несуществующего продукта возвращает 404
